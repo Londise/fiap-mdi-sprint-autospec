@@ -1,15 +1,16 @@
 // app/_layout.js
+// Layout raiz do FloodVision
 
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 
 import { AuthProvider } from '../context/AuthContext'
-import { CarsProvider } from '../context/CarsContext'
+import { FloodProvider } from '../context/FloodContext'
 
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <CarsProvider>
+      <FloodProvider>
 
         <StatusBar style="light" />
 
@@ -19,7 +20,7 @@ export default function RootLayout() {
               backgroundColor: '#0a0a0a',
             },
 
-            headerTintColor: '#06b6d4',
+            headerTintColor: '#3b82f6',
 
             contentStyle: {
               backgroundColor: '#0a0a0a',
@@ -36,14 +37,13 @@ export default function RootLayout() {
             options={{ title: 'Cadastro' }}
           />
 
-          {/* TABS */}
           <Stack.Screen
             name="(tabs)"
             options={{ headerShown: false }}
           />
         </Stack>
 
-      </CarsProvider>
+      </FloodProvider>
     </AuthProvider>
   )
 }

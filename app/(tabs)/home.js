@@ -1,262 +1,268 @@
 // app/(tabs)/home.js
+// Tela principal com mapa de enchentes - FloodVision
 
-import { useEffect, useMemo, useState } from 'react'
-
+import { useEffect } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  FlatList,
-  Image,
-  ActivityIndicator,
   ScrollView,
-  Modal,
-} from 'react-native'
+  ActivityIndicator,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
-import Feather from '@expo/vector-icons/Feather'
-import CarCard from '../../components/CarCard'
-
-import { useRouter } from 'expo-router'
-
-import { useAuth } from '../../context/AuthContext'
-import { useCars } from '../../context/CarsContext'
+import { useAuth } from '../../context/AuthContext';
+import { useFlood } from '../../context/FloodContext';
 
 export default function HomeScreen() {
-  const router = useRouter()
-
+  const router = useRouter();
+  const { user, loading: authLoading, logout } = useAuth();
   const {
-    user,
-    loading: authLoading,
-    logout,
-  } = useAuth()
+    floodPoints,
+    weather,
+    loading: floodLoading,
+    selectedFilter,
+    setSelectedFilter,
+    getFilteredPoints,
+    getActiveAlertsCount,
+    getHighRiskCount,
+  } = useFlood();
 
-  const {
-    cars,
-    selectedCars,
-    loading: carsLoading,
-    toggleCarSelection,
-  } = useCars()
-
-  // Categorias de tipo de veiculo
-  const typeCategories = [
-    'Todos',
-    'Sedan',
-    'SUV',
-    'Hatch',
-    'Pickup',
-  ]
-
-  // Secao atual (Destaques, 2026, Mais Vendidos)
-  const [selectedSection, setSelectedSection] = useState('Destaques')
-
-  // Categorias de tipo
-  const [selectedCategory, setSelectedCategory] = useState('Todos')
-
-  // Redireciona para login se nao tiver usuario logado
   useEffect(() => {
     if (!authLoading && !user) {
-      router.replace('/')
+      router.replace('/');
     }
-  }, [user, authLoading])
+  }, [user, authLoading]);
 
-  // Loading global (autenticacao + carros)
-  if (authLoading || carsLoading) {
+  if (authLoading || floodLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator
-          size="large"
-          color="#06b6d4"
-        />
+        <ActivityIndicator size="large" color="#3b82f6" />
       </View>
-    )
+    );
   }
 
-  // Filtra os carros baseado na secao e categoria
-  const filteredCars = useMemo(() => {
-    let result = cars
+  const filteredPoints = getFilteredPoints();
+  const filters = [
+    { key: 'todos', label: 'Todos' },
+    { key: 'alto', label: 'Alto Risco' },
+    { key: 'medio', label: 'Medio' },
+    { key: 'baixo', label: 'Baixo' },
+  ];
 
-    // Filtro por seção
-    if (selectedSection === 'Destaques') {
-      result = result.filter(car => car.destaque === true)
-    } else if (selectedSection === '2026') {
-      result = result.filter(car => car.ano === '2026')
-    } else if (selectedSection === 'Mais Vendidos') {
-      result = result.filter(car => car.maisVendido === true)
+  const getRiskColor = (level) => {
+    switch (level) {
+      case 'alto': return '#ef4444';
+      case 'medio': return '#f59e0b';
+      case 'baixo': return '#22c55e';
+      default: return '#666';
     }
-
-    // Filtro por categoria de tipo
-    if (selectedCategory !== 'Todos') {
-      result = result.filter(car => car.categoria === selectedCategory)
-    }
-
-    return result
-  }, [cars, selectedSection, selectedCategory])
-
-  // Seções disponíveis
-  const sections = ['Destaques', '2026', 'Mais Vendidos']
-
-  // Cards 
-  const renderCarCard = ({ item }) => {
-    const isSelected = selectedCars.find((c) => c.id === item.id)
-
-    return (
-      <CarCard
-        car={item}
-        isSelected={isSelected}
-        onPress={() => toggleCarSelection(item)}
-        showPrice={true}
-      />
-    )
-  }
+  };
 
   return (
     <View style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>
-            AutoSpec
-          </Text>
-
-          <Text style={styles.subtitle}>
-            Ola, {user?.name}!
-          </Text>
+          <Text style={styles.title}>FloodVision</Text>
+          <Text style={styles.subtitle}>Ola, {user?.name}!</Text>
         </View>
-
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={logout}
-        >
-          <Text style={styles.logoutText}>
-            Sair
-          </Text>
+        <TouchableOpacity style={styles.logoutButton} onPress={logout}>
+          <Text style={styles.logoutText}>Sair</Text>
         </TouchableOpacity>
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-      >
-        {/* SECOES (Destaques, 2026, Mais Vendidos) */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.sectionsContainer}
-        >
-          {sections.map((section) => {
-            const active = selectedSection === section
-
-            return (
-              <TouchableOpacity
-                key={section}
-                activeOpacity={0.85}
-                style={[
-                  styles.sectionButton,
-                  active && styles.sectionButtonActive,
-                ]}
-                onPress={() => {
-                  setSelectedSection(section)
-                  setSelectedCategory('Todos')
-                }}
-              >
-                <Feather
-                  name={
-                    section === 'Destaques' ? 'star' :
-                    section === '2026' ? 'calendar' : 'trending-up'
-                  }
-                  size={16}
-                  color={active ? '#000' : '#888'}
-                  style={{ marginRight: 6 }}
-                />
-                <Text
-                  style={[
-                    styles.sectionButtonText,
-                    active && styles.sectionButtonTextActive,
-                  ]}
-                >
-                  {section}
-                </Text>
-              </TouchableOpacity>
-            )
-          })}
-        </ScrollView>
-
-        <View style={styles.resultsHeader}>
-          <Text style={styles.resultsTitle}>
-            {selectedSection}
-          </Text>
-
-          <Text style={styles.resultsCount}>
-            {filteredCars.length} veiculos
-          </Text>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* CARDS DE STATUS */}
+        <View style={styles.statsContainer}>
+          <View style={[styles.statCard, { borderColor: '#ef4444' }]}>
+            <Ionicons name="alert-circle" size={24} color="#ef4444" />
+            <Text style={styles.statNumber}>{getActiveAlertsCount()}</Text>
+            <Text style={styles.statLabel}>Alertas Ativos</Text>
+          </View>
+          <View style={[styles.statCard, { borderColor: '#f59e0b' }]}>
+            <Ionicons name="warning" size={24} color="#f59e0b" />
+            <Text style={styles.statNumber}>{getHighRiskCount()}</Text>
+            <Text style={styles.statLabel}>Alto Risco</Text>
+          </View>
         </View>
 
-        {/* CATEGORIAS DE TIPO */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesContainer}
-        >
-          {typeCategories.map((category) => {
-            const active = selectedCategory === category
-
-            return (
-              <TouchableOpacity
-                key={category}
-                activeOpacity={0.85}
-                style={[
-                  styles.categoryButton,
-                  active && styles.categoryButtonActive,
-                ]}
-                onPress={() => setSelectedCategory(category)}
-              >
-                <Text
-                  style={[
-                    styles.categoryButtonText,
-                    active && styles.categoryButtonTextActive,
-                  ]}
-                >
-                  {category}
-                </Text>
-              </TouchableOpacity>
-            )
-          })}
-        </ScrollView>
-
-        <FlatList
-          data={filteredCars}
-          keyExtractor={(item) => item.id}
-          renderItem={renderCarCard}
-          scrollEnabled={false}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Feather name="inbox" size={48} color="#333" />
-              <Text style={styles.emptyText}>
-                Nenhum veiculo encontrado
-              </Text>
+        {/* CLIMA */}
+        {weather && (
+          <View style={styles.weatherCard}>
+            <View style={styles.weatherHeader}>
+              <Ionicons name="cloud" size={24} color="#3b82f6" />
+              <Text style={styles.weatherTitle}>Condicoes Climaticas</Text>
             </View>
-          }
-        />
-      </ScrollView>
+            <View style={styles.weatherGrid}>
+              <View style={styles.weatherItem}>
+                <Text style={styles.weatherValue}>{weather.temperature}C</Text>
+                <Text style={styles.weatherLabel}>Temperatura</Text>
+              </View>
+              <View style={styles.weatherItem}>
+                <Text style={styles.weatherValue}>{weather.humidity}%</Text>
+                <Text style={styles.weatherLabel}>Umidade</Text>
+              </View>
+              <View style={styles.weatherItem}>
+                <Text style={styles.weatherValue}>{weather.precipitation}mm</Text>
+                <Text style={styles.weatherLabel}>Precipitacao</Text>
+              </View>
+            </View>
+            <Text style={styles.weatherForecast}>{weather.forecast}</Text>
+          </View>
+        )}
 
-      {/* COMPARAR */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity
-          style={[
-            styles.compareButton,
-            selectedCars.length < 2 && styles.compareButtonDisabled,
-          ]}
-          disabled={selectedCars.length < 2}
-          onPress={() => router.push('/(tabs)/comparar')}
+        {/* MAPA SIMPLIFICADO DE SAO PAULO */}
+        <View style={styles.mapSection}>
+          <Text style={styles.sectionTitle}>Mapa de Enchentes - Sao Paulo</Text>
+          
+          <View style={styles.mapContainer}>
+            {/* Representacao simplificada do mapa */}
+            <View style={styles.mapBackground}>
+              {/* Contorno estilizado de SP */}
+              <View style={styles.mapOutline}>
+                <Text style={styles.mapLabel}>SAO PAULO</Text>
+                
+                {/* Pontos de enchente posicionados no "mapa" */}
+                {filteredPoints.map((point) => (
+                  <View
+                    key={point.id}
+                    style={[
+                      styles.floodPoint,
+                      {
+                        backgroundColor: getRiskColor(point.riskLevel),
+                        // Posicoes aproximadas baseadas nas coordenadas
+                        top: `${((point.latitude + 23.7) / 0.3) * 100}%`,
+                        left: `${((point.longitude + 46.8) / 0.4) * 100}%`,
+                      },
+                    ]}
+                  >
+                    <View style={styles.floodPointInner} />
+                  </View>
+                ))}
+
+                {/* Legenda de zonas */}
+                <View style={styles.zoneLabel} style={{ position: 'absolute', top: '20%', left: '20%' }}>
+                  <Text style={styles.zoneLabelText}>Zona Norte</Text>
+                </View>
+                <View style={styles.zoneLabel} style={{ position: 'absolute', top: '50%', left: '10%' }}>
+                  <Text style={styles.zoneLabelText}>Zona Oeste</Text>
+                </View>
+                <View style={styles.zoneLabel} style={{ position: 'absolute', top: '50%', right: '10%' }}>
+                  <Text style={styles.zoneLabelText}>Zona Leste</Text>
+                </View>
+                <View style={styles.zoneLabel} style={{ position: 'absolute', bottom: '20%', left: '40%' }}>
+                  <Text style={styles.zoneLabelText}>Zona Sul</Text>
+                </View>
+              </View>
+            </View>
+
+            {/* Legenda */}
+            <View style={styles.legend}>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#ef4444' }]} />
+                <Text style={styles.legendText}>Alto Risco</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#f59e0b' }]} />
+                <Text style={styles.legendText}>Medio Risco</Text>
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.legendDot, { backgroundColor: '#22c55e' }]} />
+                <Text style={styles.legendText}>Baixo Risco</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* FILTROS */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filtersContainer}
         >
-          <Text style={styles.compareButtonText}>
-            Comparar Veiculos ({selectedCars.length})
+          {filters.map((filter) => (
+            <TouchableOpacity
+              key={filter.key}
+              style={[
+                styles.filterButton,
+                selectedFilter === filter.key && styles.filterButtonActive,
+              ]}
+              onPress={() => setSelectedFilter(filter.key)}
+            >
+              <Text
+                style={[
+                  styles.filterButtonText,
+                  selectedFilter === filter.key && styles.filterButtonTextActive,
+                ]}
+              >
+                {filter.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        {/* LISTA DE PONTOS */}
+        <View style={styles.pointsSection}>
+          <Text style={styles.sectionTitle}>
+            Focos de Enchente ({filteredPoints.length})
           </Text>
-        </TouchableOpacity>
-      </View>
+
+          {filteredPoints.map((point) => (
+            <View key={point.id} style={styles.pointCard}>
+              <View style={styles.pointHeader}>
+                <View
+                  style={[
+                    styles.riskBadge,
+                    { backgroundColor: getRiskColor(point.riskLevel) + '20' },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.riskDot,
+                      { backgroundColor: getRiskColor(point.riskLevel) },
+                    ]}
+                  />
+                  <Text
+                    style={[
+                      styles.riskText,
+                      { color: getRiskColor(point.riskLevel) },
+                    ]}
+                  >
+                    {point.riskLevel.toUpperCase()}
+                  </Text>
+                </View>
+                <View
+                  style={[
+                    styles.statusBadge,
+                    point.status === 'ativo' ? styles.statusActive : styles.statusMonitoring,
+                  ]}
+                >
+                  <Text style={styles.statusText}>
+                    {point.status === 'ativo' ? 'ATIVO' : 'MONITORANDO'}
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={styles.pointName}>{point.name}</Text>
+              <Text style={styles.pointDescription}>{point.description}</Text>
+
+              <View style={styles.pointFooter}>
+                <Ionicons name="time-outline" size={14} color="#666" />
+                <Text style={styles.pointTime}>
+                  Atualizado: {new Date(point.updatedAt).toLocaleTimeString('pt-BR')}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <View style={{ height: 100 }} />
+      </ScrollView>
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
@@ -264,14 +270,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#050505',
   },
-
   loadingContainer: {
     flex: 1,
     backgroundColor: '#050505',
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   header: {
     paddingTop: 50,
     paddingHorizontal: 20,
@@ -283,154 +287,271 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#1a1a1a',
   },
-
   title: {
     color: '#fff',
     fontSize: 22,
     fontWeight: 'bold',
   },
-
   subtitle: {
     color: '#777',
     marginTop: 4,
   },
-
   logoutButton: {
     backgroundColor: '#161616',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
   },
-
   logoutText: {
     color: '#ef4444',
     fontWeight: '600',
   },
-
-  sectionsContainer: {
+  statsContainer: {
+    flexDirection: 'row',
     paddingHorizontal: 20,
     paddingTop: 20,
-    paddingBottom: 10,
-    gap: 10,
+    gap: 12,
   },
-
-  sectionButton: {
-    height: 48,
-    paddingHorizontal: 20,
+  statCard: {
+    flex: 1,
     backgroundColor: '#111',
-    borderRadius: 24,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    borderWidth: 1,
+  },
+  statNumber: {
+    color: '#fff',
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  statLabel: {
+    color: '#777',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  weatherCard: {
+    margin: 20,
+    backgroundColor: '#111',
+    borderRadius: 16,
+    padding: 16,
     borderWidth: 1,
     borderColor: '#222',
+  },
+  weatherHeader: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  weatherTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    marginLeft: 8,
+  },
+  weatherGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 12,
+  },
+  weatherItem: {
     alignItems: 'center',
   },
-
-  sectionButtonActive: {
-    backgroundColor: '#06b6d4',
-    borderColor: '#06b6d4',
+  weatherValue: {
+    color: '#3b82f6',
+    fontSize: 20,
+    fontWeight: 'bold',
   },
-
-  sectionButtonText: {
+  weatherLabel: {
+    color: '#777',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  weatherForecast: {
+    color: '#f59e0b',
+    fontSize: 12,
+    textAlign: 'center',
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#222',
+  },
+  mapSection: {
+    paddingHorizontal: 20,
+  },
+  sectionTitle: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 12,
+  },
+  mapContainer: {
+    backgroundColor: '#111',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  mapBackground: {
+    height: 280,
+    backgroundColor: '#0a1628',
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  mapOutline: {
+    flex: 1,
+    borderWidth: 2,
+    borderColor: '#1e3a5f',
+    borderRadius: 12,
+    margin: 10,
+    position: 'relative',
+  },
+  mapLabel: {
+    position: 'absolute',
+    top: 10,
+    alignSelf: 'center',
+    color: '#3b82f6',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 2,
+  },
+  zoneLabelText: {
+    color: '#4b5563',
+    fontSize: 10,
+  },
+  floodPoint: {
+    position: 'absolute',
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.5,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  floodPointInner: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.5)',
+  },
+  legend: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 16,
+    marginTop: 12,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  legendDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 6,
+  },
+  legendText: {
+    color: '#777',
+    fontSize: 11,
+  },
+  filtersContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    gap: 10,
+  },
+  filterButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: '#111',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  filterButtonActive: {
+    backgroundColor: '#3b82f6',
+    borderColor: '#3b82f6',
+  },
+  filterButtonText: {
     color: '#888',
     fontWeight: '600',
-    fontSize: 14,
   },
-
-  sectionButtonTextActive: {
-    color: '#000',
+  filterButtonTextActive: {
+    color: '#fff',
   },
-
-  resultsHeader: {
+  pointsSection: {
     paddingHorizontal: 20,
-    paddingVertical: 20,
-    marginBottom: 10,
+  },
+  pointCard: {
+    backgroundColor: '#111',
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  pointHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginBottom: 12,
   },
-
-  resultsTitle: {
+  riskBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  riskDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginRight: 6,
+  },
+  riskText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusActive: {
+    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+  },
+  statusMonitoring: {
+    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+  },
+  statusText: {
     color: '#fff',
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontSize: 10,
+    fontWeight: '700',
   },
-
-  resultsCount: {
-    color: '#777',
-  },
-
-  categoriesContainer: {
-    paddingHorizontal: 20,
-    paddingBottom: 18,
-    gap: 10,
-  },
-
-  categoryButton: {
-    height: 42,
-    paddingHorizontal: 18,
-    backgroundColor: '#111',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#222',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  categoryButtonActive: {
-    backgroundColor: '#06b6d4',
-    borderColor: '#06b6d4',
-  },
-
-  categoryButtonText: {
-    color: '#888',
+  pointName: {
+    color: '#fff',
+    fontSize: 16,
     fontWeight: '600',
+    marginBottom: 4,
   },
-
-  categoryButtonTextActive: {
-    color: '#000',
+  pointDescription: {
+    color: '#777',
+    fontSize: 13,
+    marginBottom: 12,
   },
-
-  list: {
-    paddingHorizontal: 20,
-    paddingBottom: 120,
-  },
-
-  emptyState: {
-    paddingVertical: 60,
+  pointFooter: {
+    flexDirection: 'row',
     alignItems: 'center',
-  },
-
-  emptyText: {
-    color: '#666',
-    fontSize: 16,
-    marginTop: 16,
-  },
-
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    padding: 20,
-    backgroundColor: '#0d0d0d',
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#1f1f1f',
+    borderTopColor: '#222',
   },
-
-  compareButton: {
-    backgroundColor: '#06b6d4',
-    paddingVertical: 18,
-    borderRadius: 18,
-    alignItems: 'center',
+  pointTime: {
+    color: '#666',
+    fontSize: 11,
+    marginLeft: 6,
   },
-
-  compareButtonDisabled: {
-    backgroundColor: '#333',
-  },
-
-  compareButtonText: {
-    color: '#000',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-})
+});

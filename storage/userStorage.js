@@ -1,8 +1,9 @@
 // storage/userStorage.js
+// Storage para usuarios do FloodVision
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const USERS_KEY = '@carcompare_users';
+const USERS_KEY = '@floodvision_users';
 
 export const getUsers = async () => {
   try {

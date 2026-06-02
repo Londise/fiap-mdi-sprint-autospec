@@ -1,5 +1,5 @@
 // app/index.js
-// Tela de Login
+// Tela de Login - FloodVision
 
 import { useState } from 'react';
 import {
@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -61,8 +62,11 @@ export default function LoginScreen() {
     >
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.logoContainer}>
-          <Text style={styles.logoText}>AutoSpec</Text>
-          <Text style={styles.logoSubtext}>Compare veiculos facilmente</Text>
+          <View style={styles.logoIcon}>
+            <Ionicons name="water" size={48} color="#3b82f6" />
+          </View>
+          <Text style={styles.logoText}>FloodVision</Text>
+          <Text style={styles.logoSubtext}>Monitoramento inteligente de enchentes</Text>
         </View>
 
         <View style={styles.form}>
@@ -101,7 +105,7 @@ export default function LoginScreen() {
             disabled={submitting}
           >
             {submitting ? (
-              <ActivityIndicator color="#000" />
+              <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>Entrar</Text>
             )}
@@ -135,15 +139,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 40,
   },
+  logoIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   logoText: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#06b6d4',
+    color: '#3b82f6',
   },
   logoSubtext: {
     fontSize: 14,
     color: '#777',
     marginTop: 4,
+    textAlign: 'center',
   },
   form: {
     backgroundColor: '#111',
@@ -186,7 +200,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   button: {
-    backgroundColor: '#06b6d4',
+    backgroundColor: '#3b82f6',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -196,7 +210,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   buttonText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -209,7 +223,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   linkHighlight: {
-    color: '#06b6d4',
+    color: '#3b82f6',
     fontWeight: '600',
   },
 });

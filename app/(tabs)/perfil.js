@@ -1,5 +1,5 @@
 // app/(tabs)/perfil.js
-// Tela de Perfil do usuario
+// Tela de Perfil - FloodVision
 
 import { useEffect } from 'react';
 import {
@@ -9,52 +9,34 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons'
-import Feather from '@expo/vector-icons/Feather'
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { useAuth } from '../../context/AuthContext';
-import { useCars } from '../../context/CarsContext';
+import { useFlood } from '../../context/FloodContext';
 
 export default function PerfilScreen() {
   const router = useRouter();
-
   const { user, loading: authLoading, logout } = useAuth();
-  const { comparisonHistory, loading: carsLoading, clearHistory, refreshHistory } = useCars();
+  const { alertHistory, floodPoints, clearHistory } = useFlood();
 
-  // Redireciona para login se nao tiver usuario logado
   useEffect(() => {
     if (!authLoading && !user) {
       router.replace('/');
     }
   }, [user, authLoading]);
 
-  // Atualiza historico ao entrar na tela
-  useEffect(() => {
-    refreshHistory();
-  }, []);
-
-  // Loading global
-  if (authLoading || carsLoading) {
+  if (authLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#06b6d4" />
+        <ActivityIndicator size="large" color="#3b82f6" />
       </View>
     );
   }
 
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const activeAlerts = floodPoints.filter(p => p.status === 'ativo').length;
+  const highRiskAlerts = floodPoints.filter(p => p.riskLevel === 'alto').length;
 
   return (
     <View style={styles.container}>
@@ -62,9 +44,8 @@ export default function PerfilScreen() {
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Perfil</Text>
-          <Text style={styles.subtitle}>Gerencie sua conta</Text>
+          <Text style={styles.subtitle}>Sua conta FloodVision</Text>
         </View>
-
         <TouchableOpacity style={styles.logoutButton} onPress={logout}>
           <Text style={styles.logoutText}>Sair</Text>
         </TouchableOpacity>
@@ -75,88 +56,125 @@ export default function PerfilScreen() {
         <View style={styles.profileSection}>
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
-              <Feather name="user" size={40} color="#06b6d4" />
+              <Ionicons name="person" size={40} color="#3b82f6" />
             </View>
           </View>
-
           <Text style={styles.userName}>{user?.name}</Text>
           <Text style={styles.userEmail}>{user?.email}</Text>
+          <View style={styles.badgeContainer}>
+            <View style={styles.badge}>
+              <Ionicons name="shield-checkmark" size={14} color="#22c55e" />
+              <Text style={styles.badgeText}>Cidadao Ativo</Text>
+            </View>
+          </View>
         </View>
 
         {/* ESTATISTICAS */}
         <View style={styles.statsSection}>
-          <View style={styles.statCard}>
-            <Text style={styles.statNumber}>{comparisonHistory.length}</Text>
-            <Text style={styles.statLabel}>Comparacoes</Text>
-          </View>
-        </View>
-
-        {/* HISTORICO DE COMPARACOES */}
-        <View style={styles.historySection}>
-          <View style={styles.historyHeader}>
-            <Text style={styles.historyTitle}>Historico de Comparacoes</Text>
-
-            {comparisonHistory.length > 0 && (
-              <TouchableOpacity onPress={clearHistory}>
-                <Text style={styles.clearText}>Limpar</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          {comparisonHistory.length === 0 ? (
-            <View style={styles.emptyHistory}>
-              <Feather name="clock" size={48} color="#333" />
-              <Text style={styles.emptyText}>Nenhuma comparacao recente</Text>
-              <Text style={styles.emptySubtext}>
-                Suas comparacoes aparecerão aqui
-              </Text>
+          <Text style={styles.sectionTitle}>Estatisticas</Text>
+          <View style={styles.statsGrid}>
+            <View style={styles.statCard}>
+              <Ionicons name="document-text" size={24} color="#3b82f6" />
+              <Text style={styles.statNumber}>{alertHistory.length}</Text>
+              <Text style={styles.statLabel}>Reportes Enviados</Text>
             </View>
-          ) : (
-            comparisonHistory.map((comparison) => (
-              <View key={comparison.id} style={styles.historyCard}>
-                <View style={styles.historyCardHeader}>
-                  <Ionicons name="git-compare-outline" size={16} color="#06b6d4" />
-                  <Text style={styles.historyDate}>
-                    {formatDate(comparison.date)}
-                  </Text>
-                </View>
-
-                <View style={styles.historyCarsList}>
-                  {comparison.cars.map((car, index) => (
-                    <View key={car.id} style={styles.historyCarItem}>
-                      {car.imagem ? (
-                        <Image
-                          source={{ uri: car.imagem }}
-                          style={styles.historyCarImage}
-                        />
-                      ) : (
-                        <View style={styles.historyCarImagePlaceholder}>
-                          <Feather name="image" size={16} color="#666" />
-                        </View>
-                      )}
-
-                      <View style={styles.historyCarInfo}>
-                        <Text style={styles.historyCarBrand}>{car.marca}</Text>
-                        <Text style={styles.historyCarModel}>{car.modelo}</Text>
-                        <Text style={styles.historyCarYear}>
-                          {car.ano} - {car.versao}
-                        </Text>
-                      </View>
-
-                      {index < comparison.cars.length - 1 && (
-                        <View style={styles.vsContainer}>
-                          <Text style={styles.vsText}>vs</Text>
-                        </View>
-                      )}
-                    </View>
-                  ))}
-                </View>
-              </View>
-            ))
-          )}
+            <View style={styles.statCard}>
+              <Ionicons name="alert-circle" size={24} color="#ef4444" />
+              <Text style={styles.statNumber}>{activeAlerts}</Text>
+              <Text style={styles.statLabel}>Alertas Ativos</Text>
+            </View>
+            <View style={styles.statCard}>
+              <Ionicons name="warning" size={24} color="#f59e0b" />
+              <Text style={styles.statNumber}>{highRiskAlerts}</Text>
+              <Text style={styles.statLabel}>Alto Risco</Text>
+            </View>
+          </View>
         </View>
 
-        {/* ESPACAMENTO INFERIOR */}
+        {/* CONFIGURACOES */}
+        <View style={styles.settingsSection}>
+          <Text style={styles.sectionTitle}>Configuracoes</Text>
+          
+          <View style={styles.settingsCard}>
+            <TouchableOpacity style={styles.settingItem}>
+              <View style={styles.settingIcon}>
+                <Ionicons name="notifications-outline" size={22} color="#3b82f6" />
+              </View>
+              <View style={styles.settingInfo}>
+                <Text style={styles.settingTitle}>Notificacoes</Text>
+                <Text style={styles.settingSubtitle}>Alertas e avisos</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#666" />
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.settingItem}>
+              <View style={styles.settingIcon}>
+                <Ionicons name="location-outline" size={22} color="#22c55e" />
+              </View>
+              <View style={styles.settingInfo}>
+                <Text style={styles.settingTitle}>Localizacao</Text>
+                <Text style={styles.settingSubtitle}>Sao Paulo, SP</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#666" />
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.settingItem}>
+              <View style={styles.settingIcon}>
+                <Ionicons name="moon-outline" size={22} color="#8b5cf6" />
+              </View>
+              <View style={styles.settingInfo}>
+                <Text style={styles.settingTitle}>Tema</Text>
+                <Text style={styles.settingSubtitle}>Escuro</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#666" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* INFORMACOES DO APP */}
+        <View style={styles.infoSection}>
+          <Text style={styles.sectionTitle}>Sobre o App</Text>
+          
+          <View style={styles.infoCard}>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Versao</Text>
+              <Text style={styles.infoValue}>1.0.0</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Desenvolvido por</Text>
+              <Text style={styles.infoValue}>FIAP MDI</Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Ultima Atualizacao</Text>
+              <Text style={styles.infoValue}>Junho 2026</Text>
+            </View>
+          </View>
+
+          <View style={styles.aiDisclaimer}>
+            <Ionicons name="information-circle" size={20} color="#3b82f6" />
+            <Text style={styles.aiDisclaimerText}>
+              Este app utiliza dados mockados para demonstracao. 
+              Em producao, integraria com APIs de clima e IA para 
+              previsao de enchentes em tempo real.
+            </Text>
+          </View>
+        </View>
+
+        {/* ACOES */}
+        <View style={styles.actionsSection}>
+          {alertHistory.length > 0 && (
+            <TouchableOpacity style={styles.clearButton} onPress={clearHistory}>
+              <Ionicons name="trash-outline" size={20} color="#ef4444" />
+              <Text style={styles.clearButtonText}>Limpar Historico de Reportes</Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity style={styles.logoutFullButton} onPress={logout}>
+            <Ionicons name="log-out-outline" size={20} color="#fff" />
+            <Text style={styles.logoutFullButtonText}>Sair da Conta</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={{ height: 100 }} />
       </ScrollView>
     </View>
@@ -168,14 +186,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#050505',
   },
-
   loadingContainer: {
     flex: 1,
     backgroundColor: '#050505',
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   header: {
     paddingTop: 50,
     paddingHorizontal: 20,
@@ -187,222 +203,217 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#1a1a1a',
   },
-
   title: {
     color: '#fff',
     fontSize: 22,
     fontWeight: 'bold',
   },
-
   subtitle: {
     color: '#777',
     marginTop: 4,
   },
-
   logoutButton: {
     backgroundColor: '#161616',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
   },
-
   logoutText: {
     color: '#ef4444',
     fontWeight: '600',
   },
-
   profileSection: {
     alignItems: 'center',
     paddingVertical: 30,
     borderBottomWidth: 1,
     borderBottomColor: '#1a1a1a',
   },
-
   avatarContainer: {
     marginBottom: 16,
   },
-
   avatar: {
     width: 100,
     height: 100,
     borderRadius: 50,
     backgroundColor: '#111',
     borderWidth: 2,
-    borderColor: '#06b6d4',
+    borderColor: '#3b82f6',
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   userName: {
     color: '#fff',
     fontSize: 24,
     fontWeight: 'bold',
   },
-
   userEmail: {
     color: '#777',
     fontSize: 14,
     marginTop: 4,
   },
-
-  statsSection: {
+  badgeContainer: {
+    marginTop: 12,
+  },
+  badge: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    paddingVertical: 20,
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#1a1a1a',
-  },
-
-  statCard: {
-    backgroundColor: '#111',
-    borderRadius: 16,
-    paddingVertical: 20,
-    paddingHorizontal: 40,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#222',
+    backgroundColor: 'rgba(34, 197, 94, 0.15)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    gap: 6,
   },
-
-  statNumber: {
-    color: '#06b6d4',
-    fontSize: 32,
-    fontWeight: 'bold',
-  },
-
-  statLabel: {
-    color: '#777',
+  badgeText: {
+    color: '#22c55e',
     fontSize: 12,
-    marginTop: 4,
-    textTransform: 'uppercase',
+    fontWeight: '600',
   },
-
-  historySection: {
+  statsSection: {
     padding: 20,
   },
-
-  historyHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-
-  historyTitle: {
+  sectionTitle: {
     color: '#fff',
     fontSize: 18,
     fontWeight: 'bold',
+    marginBottom: 16,
   },
-
-  clearText: {
-    color: '#ef4444',
-    fontWeight: '600',
+  statsGrid: {
+    flexDirection: 'row',
+    gap: 10,
   },
-
-  emptyHistory: {
-    alignItems: 'center',
-    paddingVertical: 40,
-    backgroundColor: '#111',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#222',
-  },
-
-  emptyText: {
-    color: '#777',
-    fontSize: 16,
-    marginTop: 16,
-  },
-
-  emptySubtext: {
-    color: '#555',
-    fontSize: 12,
-    marginTop: 4,
-  },
-
-  historyCard: {
+  statCard: {
+    flex: 1,
     backgroundColor: '#111',
     borderRadius: 16,
     padding: 16,
-    marginBottom: 12,
+    alignItems: 'center',
     borderWidth: 1,
     borderColor: '#222',
   },
-
-  historyCardHeader: {
+  statNumber: {
+    color: '#fff',
+    fontSize: 24,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  statLabel: {
+    color: '#777',
+    fontSize: 10,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  settingsSection: {
+    padding: 20,
+    paddingTop: 0,
+  },
+  settingsCard: {
+    backgroundColor: '#111',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#222',
+    overflow: 'hidden',
+  },
+  settingItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
-    paddingBottom: 12,
+    padding: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#222',
   },
-
-  historyDate: {
-    color: '#777',
-    fontSize: 12,
-    marginLeft: 8,
-  },
-
-  historyCarsList: {
-    gap: 8,
-  },
-
-  historyCarItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  historyCarImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    backgroundColor: '#222',
-  },
-
-  historyCarImagePlaceholder: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    backgroundColor: '#222',
+  settingIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#1a1a1a',
     justifyContent: 'center',
     alignItems: 'center',
+    marginRight: 12,
   },
-
-  historyCarInfo: {
+  settingInfo: {
     flex: 1,
-    marginLeft: 12,
   },
-
-  historyCarBrand: {
-    color: '#06b6d4',
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-  },
-
-  historyCarModel: {
+  settingTitle: {
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
   },
-
-  historyCarYear: {
-    color: '#777',
-    fontSize: 11,
-  },
-
-  vsContainer: {
-    backgroundColor: '#1a1a1a',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    marginLeft: 8,
-  },
-
-  vsText: {
+  settingSubtitle: {
     color: '#666',
-    fontSize: 10,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  infoSection: {
+    padding: 20,
+    paddingTop: 0,
+  },
+  infoCard: {
+    backgroundColor: '#111',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#222',
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#222',
+  },
+  infoLabel: {
+    color: '#777',
+    fontSize: 14,
+  },
+  infoValue: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  aiDisclaimer: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: 12,
+    padding: 14,
+    marginTop: 16,
+    gap: 10,
+  },
+  aiDisclaimerText: {
+    flex: 1,
+    color: '#888',
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  actionsSection: {
+    padding: 20,
+    paddingTop: 0,
+    gap: 12,
+  },
+  clearButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderRadius: 12,
+    padding: 16,
+    gap: 8,
+  },
+  clearButtonText: {
+    color: '#ef4444',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  logoutFullButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ef4444',
+    borderRadius: 12,
+    padding: 16,
+    gap: 8,
+  },
+  logoutFullButtonText: {
+    color: '#fff',
+    fontSize: 14,
     fontWeight: '600',
   },
 });

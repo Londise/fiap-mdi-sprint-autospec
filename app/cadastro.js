@@ -1,5 +1,5 @@
 // app/cadastro.js
-// Tela de Cadastro (seguindo estrutura da aula MDI 10)
+// Tela de Cadastro - FloodVision
 
 import { useState } from 'react';
 import {
@@ -62,7 +62,7 @@ export default function CadastroScreen() {
     setSubmitting(false);
 
     if (result.success) {
-      router.replace('/home');
+      router.replace('/(tabs)/home');
     } else {
       Alert.alert('Erro', result.message);
     }
@@ -137,7 +137,7 @@ export default function CadastroScreen() {
             disabled={submitting}
           >
             {submitting ? (
-              <ActivityIndicator color="#000" />
+              <ActivityIndicator color="#fff" />
             ) : (
               <Text style={styles.buttonText}>Cadastrar</Text>
             )}
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   button: {
-    backgroundColor: '#06b6d4',
+    backgroundColor: '#3b82f6',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   buttonText: {
-    color: '#000',
+    color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
   },
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   linkHighlight: {
-    color: '#06b6d4',
+    color: '#3b82f6',
     fontWeight: '600',
   },
 });

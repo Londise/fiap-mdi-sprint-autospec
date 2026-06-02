@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "CarCompare",
-    "slug": "car-compare",
+    "name": "FloodVision",
+    "slug": "flood-vision",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "scheme": "carcompare",
+    "scheme": "floodvision",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -17,14 +17,14 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.carcompare.app"
+      "bundleIdentifier": "com.floodvision.app"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0a"
       },
-      "package": "com.carcompare.app"
+      "package": "com.floodvision.app"
     },
     "web": {
       "bundler": "metro",

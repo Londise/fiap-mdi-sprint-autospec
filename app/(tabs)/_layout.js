@@ -1,17 +1,18 @@
+// app/(tabs)/_layout.js
+// Layout das abas - FloodVision
+
 import { Tabs, Redirect } from 'expo-router'
 import { useAuth } from '../../context/AuthContext';
-
 import Ionicons from '@expo/vector-icons/Ionicons'
 
 export default function TabsLayout() {
-
   const { user, loading } = useAuth();
 
-  if ( loading ) {
+  if (loading) {
     return null;
   }
 
-  if ( !user ) {
+  if (!user) {
     return <Redirect href="/" />;
   }
 
@@ -28,20 +29,17 @@ export default function TabsLayout() {
           paddingTop: 8,
         },
 
-        tabBarActiveTintColor: '#06b6d4',
-
+        tabBarActiveTintColor: '#3b82f6',
         tabBarInactiveTintColor: '#666',
       }}
     >
-
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Home',
-
+          title: 'Mapa',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="home-outline"
+              name="map-outline"
               size={size}
               color={color}
             />
@@ -50,17 +48,16 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="comparar"
+        name="alertas"
         options={{
-          title: 'Comparar',
-
+          title: 'Alertas',
           tabBarIcon: ({ color, size }) => (
             <Ionicons
-              name="git-compare-outline"
+              name="warning-outline"
               size={size}
               color={color}
             />
-          ),  
+          ),
         }}
       />
 
@@ -68,7 +65,6 @@ export default function TabsLayout() {
         name="perfil"
         options={{
           title: 'Perfil',
-
           tabBarIcon: ({ color, size }) => (
             <Ionicons
               name="person-outline"
@@ -78,7 +74,6 @@ export default function TabsLayout() {
           ),
         }}
       />
-
     </Tabs>
   )
 }
