@@ -82,7 +82,7 @@ export default function CadastroScreen() {
             <TextInput
               style={[styles.input, errors.name && styles.inputError]}
               placeholder="Seu nome"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={name}
               onChangeText={setName}
             />
@@ -94,7 +94,7 @@ export default function CadastroScreen() {
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
               placeholder="seu@email.com"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -108,7 +108,7 @@ export default function CadastroScreen() {
             <TextInput
               style={[styles.input, errors.password && styles.inputError]}
               placeholder="Minimo 6 caracteres"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -121,7 +121,7 @@ export default function CadastroScreen() {
             <TextInput
               style={[styles.input, errors.confirmPassword && styles.inputError]}
               placeholder="Repita a senha"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry
@@ -160,7 +160,7 @@ export default function CadastroScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#f0f9ff',
   },
   scrollContent: {
     flexGrow: 1,
@@ -168,16 +168,21 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   form: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 24,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#bae6fd',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#0c4a6e',
     marginBottom: 24,
     textAlign: 'center',
   },
@@ -187,17 +192,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#888',
+    color: '#475569',
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#f8fafc',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: '#fff',
+    color: '#0c4a6e',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: '#e0f2fe',
   },
   inputError: {
     borderColor: '#ef4444',
@@ -208,7 +213,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   button: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#0ea5e9',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -227,11 +232,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#888',
+    color: '#64748b',
     fontSize: 14,
   },
   linkHighlight: {
-    color: '#3b82f6',
+    color: '#0284c7',
     fontWeight: '600',
   },
 });

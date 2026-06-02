@@ -39,7 +39,7 @@ export default function HomeScreen() {
   if (authLoading || floodLoading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#3b82f6" />
+        <ActivityIndicator size="large" color="#0ea5e9" />
       </View>
     );
   }
@@ -57,7 +57,7 @@ export default function HomeScreen() {
       case 'alto': return '#ef4444';
       case 'medio': return '#f59e0b';
       case 'baixo': return '#22c55e';
-      default: return '#666';
+      default: return '#94a3b8';
     }
   };
 
@@ -77,12 +77,12 @@ export default function HomeScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* CARDS DE STATUS */}
         <View style={styles.statsContainer}>
-          <View style={[styles.statCard, { borderColor: '#ef4444' }]}>
+          <View style={[styles.statCard, { borderColor: '#fecaca' }]}>
             <Ionicons name="alert-circle" size={24} color="#ef4444" />
             <Text style={styles.statNumber}>{getActiveAlertsCount()}</Text>
             <Text style={styles.statLabel}>Alertas Ativos</Text>
           </View>
-          <View style={[styles.statCard, { borderColor: '#f59e0b' }]}>
+          <View style={[styles.statCard, { borderColor: '#fed7aa' }]}>
             <Ionicons name="warning" size={24} color="#f59e0b" />
             <Text style={styles.statNumber}>{getHighRiskCount()}</Text>
             <Text style={styles.statLabel}>Alto Risco</Text>
@@ -93,7 +93,7 @@ export default function HomeScreen() {
         {weather && (
           <View style={styles.weatherCard}>
             <View style={styles.weatherHeader}>
-              <Ionicons name="cloud" size={24} color="#3b82f6" />
+              <Ionicons name="cloud" size={24} color="#0ea5e9" />
               <Text style={styles.weatherTitle}>Condicoes Climaticas</Text>
             </View>
             <View style={styles.weatherGrid}>
@@ -240,7 +240,10 @@ export default function HomeScreen() {
                     point.status === 'ativo' ? styles.statusActive : styles.statusMonitoring,
                   ]}
                 >
-                  <Text style={styles.statusText}>
+                  <Text style={[
+                    styles.statusText,
+                    point.status === 'ativo' ? styles.statusTextActive : styles.statusTextMonitoring
+                  ]}>
                     {point.status === 'ativo' ? 'ATIVO' : 'MONITORANDO'}
                   </Text>
                 </View>
@@ -250,7 +253,7 @@ export default function HomeScreen() {
               <Text style={styles.pointDescription}>{point.description}</Text>
 
               <View style={styles.pointFooter}>
-                <Ionicons name="time-outline" size={14} color="#666" />
+                <Ionicons name="time-outline" size={14} color="#94a3b8" />
                 <Text style={styles.pointTime}>
                   Atualizado: {new Date(point.updatedAt).toLocaleTimeString('pt-BR')}
                 </Text>
@@ -268,11 +271,11 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#050505',
+    backgroundColor: '#f0f9ff',
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#050505',
+    backgroundColor: '#f0f9ff',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -283,24 +286,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0d0d0d',
+    backgroundColor: '#ffffff',
     borderBottomWidth: 1,
-    borderBottomColor: '#1a1a1a',
+    borderBottomColor: '#e0f2fe',
   },
   title: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 22,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#777',
+    color: '#64748b',
     marginTop: 4,
   },
   logoutButton: {
-    backgroundColor: '#161616',
+    backgroundColor: '#fef2f2',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#fecaca',
   },
   logoutText: {
     color: '#ef4444',
@@ -314,30 +319,40 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1,
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   statNumber: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 28,
     fontWeight: 'bold',
     marginTop: 8,
   },
   statLabel: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 12,
     marginTop: 4,
   },
   weatherCard: {
     margin: 20,
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   weatherHeader: {
     flexDirection: 'row',
@@ -345,7 +360,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   weatherTitle: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -359,12 +374,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   weatherValue: {
-    color: '#3b82f6',
+    color: '#0ea5e9',
     fontSize: 20,
     fontWeight: 'bold',
   },
   weatherLabel: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 11,
     marginTop: 2,
   },
@@ -374,49 +389,55 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#222',
+    borderTopColor: '#e0f2fe',
   },
   mapSection: {
     paddingHorizontal: 20,
   },
   sectionTitle: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 12,
   },
   mapContainer: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   mapBackground: {
     height: 280,
-    backgroundColor: '#0a1628',
+    backgroundColor: '#e0f2fe',
     borderRadius: 12,
     overflow: 'hidden',
   },
   mapOutline: {
     flex: 1,
     borderWidth: 2,
-    borderColor: '#1e3a5f',
+    borderColor: '#7dd3fc',
     borderRadius: 12,
     margin: 10,
     position: 'relative',
+    backgroundColor: '#f0f9ff',
   },
   mapLabel: {
     position: 'absolute',
     top: 10,
     alignSelf: 'center',
-    color: '#3b82f6',
+    color: '#0284c7',
     fontSize: 14,
     fontWeight: 'bold',
     letterSpacing: 2,
   },
   zoneLabelText: {
-    color: '#4b5563',
+    color: '#64748b',
     fontSize: 10,
   },
   floodPoint: {
@@ -428,7 +449,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.3,
     shadowRadius: 4,
     elevation: 5,
   },
@@ -436,7 +457,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.5)',
+    backgroundColor: 'rgba(255,255,255,0.7)',
   },
   legend: {
     flexDirection: 'row',
@@ -455,7 +476,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   legendText: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 11,
   },
   filtersContainer: {
@@ -466,17 +487,17 @@ const styles = StyleSheet.create({
   filterButton: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
   },
   filterButtonActive: {
-    backgroundColor: '#3b82f6',
-    borderColor: '#3b82f6',
+    backgroundColor: '#0ea5e9',
+    borderColor: '#0ea5e9',
   },
   filterButtonText: {
-    color: '#888',
+    color: '#64748b',
     fontWeight: '600',
   },
   filterButtonTextActive: {
@@ -486,12 +507,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   pointCard: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   pointHeader: {
     flexDirection: 'row',
@@ -521,24 +547,29 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statusActive: {
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: '#fef2f2',
   },
   statusMonitoring: {
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+    backgroundColor: '#e0f2fe',
   },
   statusText: {
-    color: '#fff',
     fontSize: 10,
     fontWeight: '700',
   },
+  statusTextActive: {
+    color: '#ef4444',
+  },
+  statusTextMonitoring: {
+    color: '#0ea5e9',
+  },
   pointName: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 16,
     fontWeight: '600',
     marginBottom: 4,
   },
   pointDescription: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 13,
     marginBottom: 12,
   },
@@ -547,10 +578,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#222',
+    borderTopColor: '#e0f2fe',
   },
   pointTime: {
-    color: '#666',
+    color: '#94a3b8',
     fontSize: 11,
     marginLeft: 6,
   },

@@ -63,7 +63,7 @@ export default function LoginScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.logoContainer}>
           <View style={styles.logoIcon}>
-            <Ionicons name="water" size={48} color="#3b82f6" />
+            <Ionicons name="water" size={48} color="#0ea5e9" />
           </View>
           <Text style={styles.logoText}>FloodVision</Text>
           <Text style={styles.logoSubtext}>Monitoramento inteligente de enchentes</Text>
@@ -77,7 +77,7 @@ export default function LoginScreen() {
             <TextInput
               style={[styles.input, errors.email && styles.inputError]}
               placeholder="seu@email.com"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -91,7 +91,7 @@ export default function LoginScreen() {
             <TextInput
               style={[styles.input, errors.password && styles.inputError]}
               placeholder="Sua senha"
-              placeholderTextColor="#666"
+              placeholderTextColor="#94a3b8"
               value={password}
               onChangeText={setPassword}
               secureTextEntry
@@ -128,7 +128,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0a0a',
+    backgroundColor: '#f0f9ff',
   },
   scrollContent: {
     flexGrow: 1,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 20,
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    backgroundColor: '#e0f2fe',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 16,
@@ -151,25 +151,30 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#3b82f6',
+    color: '#0284c7',
   },
   logoSubtext: {
     fontSize: 14,
-    color: '#777',
+    color: '#64748b',
     marginTop: 4,
     textAlign: 'center',
   },
   form: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 24,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#bae6fd',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: '#0c4a6e',
     marginBottom: 24,
     textAlign: 'center',
   },
@@ -179,17 +184,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#888',
+    color: '#475569',
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#f8fafc',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: '#fff',
+    color: '#0c4a6e',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: '#e0f2fe',
   },
   inputError: {
     borderColor: '#ef4444',
@@ -200,7 +205,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   button: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#0ea5e9',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -219,11 +224,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   linkText: {
-    color: '#888',
+    color: '#64748b',
     fontSize: 14,
   },
   linkHighlight: {
-    color: '#3b82f6',
+    color: '#0284c7',
     fontWeight: '600',
   },
 });

@@ -51,7 +51,7 @@ export default function AlertasScreen() {
       case 'alto': return '#ef4444';
       case 'medio': return '#f59e0b';
       case 'baixo': return '#22c55e';
-      default: return '#666';
+      default: return '#94a3b8';
     }
   };
 
@@ -111,7 +111,7 @@ export default function AlertasScreen() {
                 </View>
                 <Text style={styles.alertDescription}>{alert.description}</Text>
                 <View style={styles.alertFooter}>
-                  <Ionicons name="location-outline" size={14} color="#666" />
+                  <Ionicons name="location-outline" size={14} color="#94a3b8" />
                   <Text style={styles.alertLocation}>Sao Paulo, SP</Text>
                 </View>
               </View>
@@ -122,7 +122,7 @@ export default function AlertasScreen() {
         {/* DICAS DE SEGURANCA */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name="shield-checkmark" size={20} color="#3b82f6" />
+            <Ionicons name="shield-checkmark" size={20} color="#0ea5e9" />
             <Text style={styles.sectionTitle}>Dicas de Seguranca</Text>
           </View>
 
@@ -140,7 +140,7 @@ export default function AlertasScreen() {
               <Text style={styles.tipText}>Defesa Civil: 199 | Bombeiros: 193</Text>
             </View>
             <View style={styles.tipCard}>
-              <Ionicons name="home-outline" size={24} color="#3b82f6" />
+              <Ionicons name="home-outline" size={24} color="#0ea5e9" />
               <Text style={styles.tipText}>Procure abrigo em locais elevados</Text>
             </View>
           </View>
@@ -149,7 +149,7 @@ export default function AlertasScreen() {
         {/* HISTORICO DE REPORTES */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Ionicons name="time-outline" size={20} color="#888" />
+            <Ionicons name="time-outline" size={20} color="#64748b" />
             <Text style={styles.sectionTitle}>Meus Reportes</Text>
             {alertHistory.length > 0 && (
               <TouchableOpacity onPress={clearHistory} style={styles.clearButton}>
@@ -160,7 +160,7 @@ export default function AlertasScreen() {
 
           {alertHistory.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons name="document-outline" size={48} color="#333" />
+              <Ionicons name="document-outline" size={48} color="#cbd5e1" />
               <Text style={styles.emptyTitle}>Nenhum reporte</Text>
               <Text style={styles.emptySubtitle}>Seus reportes aparecerao aqui</Text>
             </View>
@@ -187,7 +187,7 @@ export default function AlertasScreen() {
                     {report.status === 'pendente' ? 'Pendente' : 'Verificado'}
                   </Text>
                 </View>
-                <Text style={styles.reportLocation}>{report.location}</Text>
+                <Text style={styles.reportLocationText}>{report.location}</Text>
                 {report.description && (
                   <Text style={styles.reportDescription}>{report.description}</Text>
                 )}
@@ -214,7 +214,7 @@ export default function AlertasScreen() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Reportar Enchente</Text>
               <TouchableOpacity onPress={() => setModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#888" />
+                <Ionicons name="close" size={24} color="#64748b" />
               </TouchableOpacity>
             </View>
 
@@ -223,7 +223,7 @@ export default function AlertasScreen() {
               <TextInput
                 style={styles.input}
                 placeholder="Ex: Av. Paulista, altura do MASP"
-                placeholderTextColor="#666"
+                placeholderTextColor="#94a3b8"
                 value={reportLocation}
                 onChangeText={setReportLocation}
               />
@@ -262,7 +262,7 @@ export default function AlertasScreen() {
               <TextInput
                 style={[styles.input, styles.textArea]}
                 placeholder="Descreva a situacao..."
-                placeholderTextColor="#666"
+                placeholderTextColor="#94a3b8"
                 value={reportDescription}
                 onChangeText={setReportDescription}
                 multiline
@@ -283,7 +283,7 @@ export default function AlertasScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#050505',
+    backgroundColor: '#f0f9ff',
   },
   header: {
     paddingTop: 50,
@@ -292,23 +292,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0d0d0d',
+    backgroundColor: '#ffffff',
     borderBottomWidth: 1,
-    borderBottomColor: '#1a1a1a',
+    borderBottomColor: '#e0f2fe',
   },
   title: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 22,
     fontWeight: 'bold',
   },
   subtitle: {
-    color: '#777',
+    color: '#64748b',
     marginTop: 4,
   },
   reportButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#0ea5e9',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 10,
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sectionTitle: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 18,
     fontWeight: 'bold',
     flex: 1,
@@ -344,28 +344,33 @@ const styles = StyleSheet.create({
   emptyState: {
     alignItems: 'center',
     paddingVertical: 40,
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
   },
   emptyTitle: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 16,
     marginTop: 16,
   },
   emptySubtitle: {
-    color: '#555',
+    color: '#94a3b8',
     fontSize: 12,
     marginTop: 4,
   },
   alertCard: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
+    shadowColor: '#0ea5e9',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   alertHeader: {
     flexDirection: 'row',
@@ -382,19 +387,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   alertName: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 16,
     fontWeight: '600',
   },
   alertRisk: {
-    color: '#888',
+    color: '#64748b',
     fontSize: 12,
     marginTop: 2,
   },
   alertStatus: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+    backgroundColor: '#fef2f2',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -412,7 +417,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   alertDescription: {
-    color: '#888',
+    color: '#64748b',
     fontSize: 13,
     marginBottom: 12,
   },
@@ -421,10 +426,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#222',
+    borderTopColor: '#e0f2fe',
   },
   alertLocation: {
-    color: '#666',
+    color: '#94a3b8',
     fontSize: 12,
     marginLeft: 6,
   },
@@ -434,25 +439,25 @@ const styles = StyleSheet.create({
   tipCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 12,
     padding: 14,
     gap: 12,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
   },
   tipText: {
-    color: '#ccc',
+    color: '#475569',
     fontSize: 13,
     flex: 1,
   },
   reportCard: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#222',
+    borderColor: '#e0f2fe',
   },
   reportHeader: {
     flexDirection: 'row',
@@ -470,31 +475,31 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   reportStatus: {
-    color: '#888',
+    color: '#64748b',
     fontSize: 11,
   },
-  reportLocation: {
-    color: '#fff',
+  reportLocationText: {
+    color: '#0c4a6e',
     fontSize: 14,
     fontWeight: '500',
   },
   reportDescription: {
-    color: '#777',
+    color: '#64748b',
     fontSize: 12,
     marginTop: 4,
   },
   reportDate: {
-    color: '#555',
+    color: '#94a3b8',
     fontSize: 10,
     marginTop: 8,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#111',
+    backgroundColor: '#ffffff',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
@@ -506,7 +511,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   modalTitle: {
-    color: '#fff',
+    color: '#0c4a6e',
     fontSize: 20,
     fontWeight: 'bold',
   },
@@ -514,19 +519,19 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   label: {
-    color: '#888',
+    color: '#475569',
     fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#f8fafc',
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: '#fff',
+    color: '#0c4a6e',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: '#e0f2fe',
   },
   textArea: {
     height: 80,
@@ -541,19 +546,19 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
-    backgroundColor: '#1a1a1a',
+    backgroundColor: '#f8fafc',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: '#e0f2fe',
   },
   riskOptionText: {
-    color: '#888',
+    color: '#64748b',
     fontWeight: '600',
   },
   riskOptionTextActive: {
     color: '#fff',
   },
   submitButton: {
-    backgroundColor: '#3b82f6',
+    backgroundColor: '#0ea5e9',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',

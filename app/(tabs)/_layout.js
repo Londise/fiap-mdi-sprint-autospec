@@ -22,15 +22,21 @@ export default function TabsLayout() {
         headerShown: false,
 
         tabBarStyle: {
-          backgroundColor: '#0d0d0d',
-          borderTopColor: '#1f1f1f',
+          backgroundColor: '#ffffff',
+          borderTopColor: '#e0f2fe',
+          borderTopWidth: 1,
           height: 70,
           paddingBottom: 8,
           paddingTop: 8,
+          shadowColor: '#0ea5e9',
+          shadowOffset: { width: 0, height: -2 },
+          shadowOpacity: 0.05,
+          shadowRadius: 8,
+          elevation: 8,
         },
 
-        tabBarActiveTintColor: '#3b82f6',
-        tabBarInactiveTintColor: '#666',
+        tabBarActiveTintColor: '#0ea5e9',
+        tabBarInactiveTintColor: '#94a3b8',
       }}
     >
       <Tabs.Screen
